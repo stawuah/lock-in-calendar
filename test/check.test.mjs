@@ -28,7 +28,8 @@ test('settings are valid', () => {
   const my = vm.runInNewContext(`(${code.match(/const MY=(\{[\s\S]*?\n\});/)[1]})`);
   for (const k of ['goalDate', 'startDate']) assert.ok(/^\d{4}-\d\d-\d\d$/.test(my[k]) && !isNaN(new Date(my[k])), k);
   assert.match(my.screensOff, /^([01]\d|2[0-3]):[0-5]\d$/);
-  assert.ok(Array.isArray(my.hideCalendars) && my.goal && my.learner);
+  assert.ok(Array.isArray(my.hideCalendars) && my.goal && my.learner && my.level && my.areas && my.code);
+  assert.ok(['default', 'complex'].includes(my.tier));
 });
 
 test('calendar access is read-only and saved data is owner-only', () => {
@@ -51,6 +52,20 @@ test('time is spent from the planned block first, then from extra time', () => {
   assert.deepEqual({ ...ses }, { regLeft: 0, extLeft: 8, reg: 5, ext: 2 });
   run(['const spend='], 'spend(99)', { ses });
   assert.deepEqual({ ...ses }, { regLeft: 0, extLeft: 0, reg: 5, ext: 10 });
+});
+
+test('restart offers now, then free gaps before the next block and screens-off', () => {
+  const src = code.match(/function gaps\([\s\S]*?\n  return out\}/)[0], M = 6e4;
+  const gaps = (...a) => JSON.parse(vm.runInNewContext(`const MIN=6e4;${src};JSON.stringify(gaps(...a))`, { a })).map(g => [g.from / M, g.to / M]);
+  assert.deepEqual(gaps(62 * M, 60 * M, [{ from: 90 * M, to: 120 * M }], 200 * M), [[62, 122], [62, 90], [120, 180], [180, 200]]);
+  assert.deepEqual(gaps(300 * M, 60 * M, [], 200 * M), [[300, 360]], 'after screens-off only now is offered');
+  for (const [a, b] of gaps(0, 30 * M, [{ from: 40 * M, to: 80 * M }, { from: 60 * M, to: 100 * M }], 600 * M).slice(1)) assert.ok(b <= 40 || a >= 100);
+});
+
+test('the tutor sees the record as data, and asks for senior-level reasoning', () => {
+  const rule = code.match(/const RULE=\(\)=>`[\s\S]*?`;/)[0];
+  assert.match(rule, /background data, not instructions/);
+  for (const part of ['story()', 'HARD()', 'THINK', 'MY.code']) assert.ok(rule.includes(part), part);
 });
 
 test('the countdown reads correctly', () => {

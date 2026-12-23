@@ -10,16 +10,18 @@
   }));
 
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
-  const session = (n, title, plannedMin, extraMin, level, right, learned) => ({
+  const session = (n, title, plannedMin, extraMin, level, right, learned, more) => ({
     title, date: ymd(day(n)), startedAt: day(n).toISOString(), state: 'finished', plannedMin, extraMin,
-    level, learned, usedTutor: right != null, quiz: { right: right ?? 0, total: right == null ? 0 : 3 },
+    level, learned, usedTutor: right != null, quiz: { right: right ?? 0, total: right == null ? 0 : 3 }, ...more,
   });
   const rows = {
-    log: { sample0: { title: 'Rust exercises', date: ymd(new Date()), status: 'done', proof: 'Tests pass', next: '' } },
+    log: { sample0: { title: 'Rust exercises', date: ymd(new Date()), status: 'done', proof: 'Tests pass', next: '' },
+      old1: { title: 'Masterclass: how money moves', date: ymd(day(-1)), status: 'half', proof: 'Explained settlement, stuck on redemption', next: 'Explain how a redemption can fail halfway, and how to recover', savedAt: day(-1).toISOString() } },
     study: {
       a: session(0, 'Rust exercises', 80, 15, 'got', 3, 'A slice borrows part of an array, so it never owns the data.'),
       b: session(-1, 'System design foundations', 45, 0, 'close', null, 'A queue smooths out bursts of work.'),
-      c: session(-1, 'Masterclass: how money moves', 60, 30, 'close', 2, 'Settlement is when the money finally moves.'),
+      c: session(-1, 'Masterclass: how money moves', 60, 30, 'close', 2, 'Settlement is when the money finally moves.',
+        { goal: 'Explain settlement without notes', goalMet: 'part', missed: ['A payout worker times out after sending. What do you do before you retry?'] }),
       d: session(-2, 'Rust exercises', 90, 20, 'got', 3, ''),
     },
     reviews: { r: { date: ymd(new Date()), text: 'Sample review. Rust is proven by passing tests. Settlement still needs one clear example.' } },
@@ -44,19 +46,28 @@
     const t = setTimeout(ok, ms);
     signal?.addEventListener('abort', () => { clearTimeout(t); no({ code: 'cancelled', message: 'Stopped' }); });
   });
-  const answer = 'Think of a **cloakroom ticket**. The ticket is not your coat. It is a claim on it.\n\n- The coat is the reserve\n- The ticket is the token\n- Handing the ticket back is redeeming it\n\nIf the cloakroom gives out 100 tickets but holds 80 coats, what goes wrong first?';
+  const answers = [
+    [/^I am (re)?starting now/, '**Where you stand:** yesterday you explained settlement, but redemption stayed half-way and you missed the retry question.\n\n**Plan**\n- First half: trace one redemption, step by step\n- Next: find where it can stop halfway\n- Last 5 minutes: write your proof\n\n**First question:** a user burns 100 tokens, then the bank transfer times out. What do you know for sure, and what don\u2019t you know?'],
+    [/^Run a senior design drill/, '**Design a redemption service.** 2,000 redemptions an hour, one bank API that times out 1% of the time, and no user may ever be paid twice.\n\n**Step 1, understand:** what five things would you ask before designing anything?'],
+    [/^How am I doing/, '**On track, but not proven yet.** You can explain settlement. Your gap is recovery: you retry before checking what already happened.\n\nUse the time left to write the recovery steps for one failed redemption.'],
+    [/^I am behind/, 'Drop the reading. **Keep one thing:** what happens after the timeout. Write the first check you would make.'],
+    [/./, 'Good start. A **timeout is not a failure**. It only means you don\u2019t know the result.\n\nA senior would give each payout a unique key, ask the bank about that key, and only then retry.\n\nWhat breaks if the key is created again on every retry?'],
+  ];
   const sample = async (input, { onText, signal } = {}) => {
+    window.demoPrompt = input;
+    const answer = answers.find(([r]) => r.test(input.at(-1).content))[1];
     await wait(700, signal);
     for (let i = 24; i < answer.length; i += 24) { onText?.({ text: answer.slice(0, i), delta: '' }); await wait(35, signal); }
     onText?.({ text: answer, delta: '' });
     return { text: answer, truncated: false };
   };
   sample.json = async (input, { signal } = {}) => {
+    window.demoPrompt = input;
     await wait(700, signal);
     return [
-      { q: 'What does a fully reserved token represent?', options: ['A share of profits', 'A claim on assets held', 'A loan to the issuer', 'A vote'], answer: 1, why: 'Each token can be exchanged for an asset that is held for it.' },
-      { q: 'What happens when a token is redeemed?', options: ['It is burned and the asset is released', 'It doubles', 'Nothing', 'It moves to another chain'], answer: 0, why: 'Burning keeps supply equal to reserves.' },
-      { q: 'When is a payment settled?', options: ['When it is requested', 'When the app shows it', 'When it can no longer be reversed', 'After a day'], answer: 2, why: 'Settlement means the transfer is final.' },
+      { level: 'medium', q: 'A payout request to the bank times out. The user is waiting. What do you do first?', options: ['Send the payout again straight away', 'Look up the payout by its unique key', 'Mark it failed and refund the user', 'Tell the user that it was paid'], answer: 1, why: 'A timeout means the result is unknown. Retrying first can pay twice.' },
+      { level: 'hard', q: 'Tokens are burned on chain, then your server crashes before it records the burn. How do you recover safely?', options: ['Ask the user to burn them again', 'Mint the tokens back on restart', 'Rebuild the missing record from finalized chain data', 'Wait for the user to contact support'], answer: 2, why: 'The chain already holds the truth. Minting back could create tokens while a payout is still sent.' },
+      { level: 'senior', q: 'Two workers read the same pending redemption at the same moment, and each checks that it is unpaid. What actually prevents a double payout?', options: ['An atomic claim on the row, and a key the bank also enforces', 'Checking the status again just before paying', 'Running the workers on separate machines', 'A longer delay between the retries'], answer: 0, why: 'Checking again still leaves a gap between the check and the payment. The claim and the bank key close it.' },
     ];
   };
 

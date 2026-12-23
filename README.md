@@ -19,7 +19,7 @@ left, and helps you finish the block with a focus timer and an optional AI tutor
 Claude account with Google Calendar connected. The demo runs in any modern
 browser with sample data.
 
-![Focus session: a countdown ring showing 39:55 left beside the AI tutor, which has explained a token as a cloakroom ticket and marked a quiz answer as correct.](docs/assets/focus-tutor.jpg)
+![Focus session: 59:56 left on a restarted block. The AI tutor says where the learner stands, gives a plan and asks a medium-level question about a payout that timed out.](docs/assets/focus-tutor.jpg)
 
 *The focus screen, from the demo. The calendar, tutor answer and quiz are sample data.*
 
@@ -34,13 +34,23 @@ For example, a one-hour block ends and the idea still isn't clear. You add
 15 minutes, say what is confusing, and choose how to learn it. The extra
 15 minutes is counted separately, so you can see which topics really need more time.
 
-**With the AI tutor**, you can ask questions, get a simple explanation or an
-example, take a short quiz, or have your own explanation checked. **On my own**
-gives you a quiet timer and a notes page. You can switch at any time.
+**Missed a block, or need a fresh start?** Choose **Restart**, pick the session, then
+pick a time: now, a free gap later today, or your own start and finish. A later restart
+begins by itself while the widget is open. Time you already spent is saved first.
 
-| The widget | Extra time | My time |
-| --- | --- | --- |
-| ![Widget with the current block, 25 minutes left and today's list.](docs/assets/widget.jpg) | ![Extra time choices of 10, 15, 30 or 45 minutes, with the AI tutor or on your own.](docs/assets/extra-time.jpg) | ![Weekly learning time by day, with planned and extra time shown separately.](docs/assets/my-time.jpg) |
+**The AI tutor knows how you've been doing.** It sees your goal, the time left, your
+log, earlier sessions, quiz mistakes and the latest review. It opens with where you stand
+and a plan that fits the time, and asks whether you're on track at halfway and near the end.
+
+**Its questions are medium to senior level.** They use real situations and ask what
+breaks, why a design fits and what it costs. **Senior drill** takes you through one
+design problem in six steps: understand, explore, break down, break it, build, check.
+
+**On my own** gives you a quiet timer and a notes page. You can switch at any time.
+
+| The widget | Restart | Extra time | My time |
+| --- | --- | --- | --- |
+| ![Widget with the current block, 25 minutes left and today's list.](docs/assets/widget.jpg) | ![Restart choices: which session, then times such as now or a free gap later today.](docs/assets/restart.jpg) | ![Extra time choices of 10, 15, 30 or 45 minutes, with the AI tutor or on your own.](docs/assets/extra-time.jpg) | ![Weekly learning time by day, with planned and extra time shown separately.](docs/assets/my-time.jpg) |
 
 ## Try the demo
 
@@ -52,9 +62,9 @@ node demo/build.mjs
 
 Then open `demo/index.html` in your browser.
 
-1. **Need more time.** Choose the minutes and write what isn't clear.
-2. **Learn.** Use the tutor buttons, or switch to **On my own**.
-3. **Finish.** Say how well you understand it and explain it in your own words.
+1. **Restart** or **More time.** Choose a time, or add minutes and write what isn't clear.
+2. **Learn.** Try **Quiz me** and **Senior drill**, or switch to **On my own**.
+3. **Finish.** Say whether you met your goal and explain what you learned in your own words.
 4. **My time.** See the week by day and by subject.
 
 Tutor answers in the demo are written in advance, and changes are lost when you
@@ -132,21 +142,15 @@ show them too. Only events on your main calendar count towards your progress.
 **Claude is built in.** There is no API key to add. Choose **AI tutor** in a focus
 session and allow it the first time. It uses your own Claude usage limits.
 
-**For deeper answers from Claude,** ask for the most capable tier. In `index.html`,
-change both places that say `cache:false` to:
-
-```js
-cache:false,modelTier:'complex'
-```
-
-Then ask Claude Code to update your artifact. Answers may be slower and use more
-of your limits.
+The tutor uses Claude's most capable tier, because hard questions need careful answers.
+For faster replies that use less of your limits, set `tier` to `'default'` in the `MY`
+settings, then ask Claude Code to update your artifact.
 
 **To use ChatGPT, Gemini, a local model or another AI,** keep it open beside the
 widget. The widget can't connect to other AI services directly, but it can still
 time your session and keep your notes:
 
-1. Choose **Need more time**, then **On my own**.
+1. Choose **More time**, then **On my own**.
 2. Paste this into your AI:
 
    ```text
@@ -172,6 +176,9 @@ You can also just ask Claude to change them.
 | `screensOff` | Warns you when extra time would run too late |
 | `hideCalendars` | Leaves out calendars by name |
 | `learner` | Tells the tutor what you are working towards |
+| `level`, `areas` | How hard the questions are, and which fields they come from |
+| `code` | The language used in code examples |
+| `tier` | `'complex'` for the strongest answers, `'default'` for faster ones |
 
 ## Under the hood
 
@@ -190,8 +197,8 @@ It uses four Claude artifact capabilities:
 - **Nothing lost on a failed save.** Your words stay in the widget so you can try again.
 - **Untrusted text.** Calendar text and tutor answers are escaped before they are shown.
 
-Anything you type to the tutor, along with the block's title and notes, is sent to
-Claude. The tutor can be wrong, so check important facts at the source.
+When you use the tutor, what you type is sent to Claude, along with the block's title and
+notes, your goal, your recent log and sessions for that subject, and the latest review. The tutor can be wrong, so check important facts at the source.
 
 ## Status
 
@@ -200,7 +207,7 @@ Claude. The tutor can be wrong, so check important facts at the source.
 | Calendar, day and week views | Working with a real Google Calendar |
 | Floating widget on macOS | Working on Apple silicon. Intel not tested |
 | Real tutor answers, one-message setup on another account | Not tested yet |
-| Progress log, focus timer, quizzes, My time | Tested in the browser with sample data |
+| Progress log, focus timer, restart, quizzes, My time | Tested in the browser with sample data |
 | Automated tests | `node --test` checks the code, settings, permissions, timer, text safety, links and demo |
 
 The nightly review shown in the widget is written by a separate scheduled Claude

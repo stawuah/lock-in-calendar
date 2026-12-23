@@ -1,0 +1,6 @@
+{
+  "desktop": {},
+  "mcp": { "servers": [{ "server": "Google Calendar", "tools": ["list_events", "list_calendars"] }] },
+  "db": { "rules": [{ "path": "", "read": "owner", "write": "owner" }] },
+  "sample": {}
+}

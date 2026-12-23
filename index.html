@@ -146,6 +146,7 @@ dialog button{min-height:44px;padding:0 18px;border-radius:10px;background:var(-
 @media(min-width:760px){#room{flex-direction:row}#rtop{width:340px;padding:16px 22px;display:flex;flex-direction:column}#rbody{flex-direction:column;margin:auto 0;text-align:center;gap:20px}#dial{width:250px}#clk{font-size:52px}#clks{font-size:16px}#rt{font-size:24px}#rs{font-size:16px;margin-bottom:16px}#rbtn{display:grid;grid-template-columns:1fr 1fr;width:240px;margin:auto}#chips{flex-wrap:wrap}#rmain{flex:1}#chat{padding:26px max(26px,calc(50% - 340px))}#chips,#ask{padding-inline:max(26px,calc(50% - 340px))}#solo{padding:26px max(26px,calc(50% - 340px))}.msg{font-size:16px}#ttop,#tlist{padding-inline:max(24px,calc(50% - 360px))}}
 #rmain{flex:1;min-height:0;display:flex;flex-direction:column}
 @media(max-width:759px){#rtop{padding:4px 14px 12px}#rbody{margin-top:2px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px}#rbody>div:last-child{display:contents}#dial{width:72px;grid-row:1/3}#rt{align-self:end}#rbtn{grid-column:1/3}#rtop #rbtn button{flex:1 1 auto}#dial circle{stroke-width:11}#clk{font-size:16px}#clks{display:none}#rt{font-size:16px;-webkit-line-clamp:1}#rs{margin:0;font-size:13px;align-self:start}#rbtn{flex-wrap:nowrap}#rtop #rbtn button{min-height:38px;padding:0 9px;font-size:14px;white-space:nowrap}#rmode button{min-height:34px!important}.quiz button{min-height:40px;padding:6px 11px;margin-top:6px}}
+.topask{display:flex;gap:6px;padding:6px 10px;background:var(--today);border-bottom:1px solid var(--line);flex:none}.topask button{min-height:40px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:600}.topask .ta{flex:1;background:var(--ink);color:var(--bg)}
 .mini #sw{display:none}.mini #tools{flex-wrap:nowrap;justify-content:space-between;padding:4px 6px}.mini #tools button{padding:0 7px;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:560px){#band{padding-inline:16px}#bar{padding-inline:8px}.ev{padding:2px 4px}}
@@ -158,7 +159,7 @@ dialog button{min-height:44px;padding:0 18px;border-radius:10px;background:var(-
 <div id="score"><span><b id="sd"></b></span><div id="meter" role="img" aria-label="This week"></div><span id="sw"></span><span id="goal"></span></div>
 <div id="coach" hidden></div>
 <main id="scroll" tabindex="0" aria-label="Time grid"><div id="head"></div><div id="grid"></div></main>
-<section id="mini" aria-label="Today"><ul id="list"></ul><div id="tools"><button id="float" hidden>Float on my desktop</button><button id="pin" hidden aria-pressed="true">On top: on</button><button id="time2">My time</button><button id="full">Full calendar</button><button id="hide" hidden>Hide</button></div></section>
+<section id="mini" aria-label="Today"><div class="topask" hidden><button class="ta"></button><button class="tx" aria-label="Hide this">Hide</button></div><ul id="list"></ul><div id="tools"><button id="float" hidden>Float on my desktop</button><button id="pin" hidden aria-pressed="true">On top: on</button><button id="time2">My time</button><button id="full">Full calendar</button><button id="hide" hidden>Hide</button></div></section>
 <dialog id="dlg"><h2 id="dt"></h2><p id="dw"></p><p id="dd"></p><fieldset id="track"><legend>How did it go?</legend><div id="picks"><button type="button" data-s="done" class="done" aria-pressed="false">Done</button><button type="button" data-s="half" class="half" aria-pressed="false">Half-way</button><button type="button" data-s="missed" class="missed" aria-pressed="false">Didn’t</button></div>
 <div id="proofs" hidden><label for="proof" id="pl"></label><textarea id="proof" rows="3" maxlength="3000"></textarea><label for="step">Next small step</label><textarea id="step" rows="1" maxlength="500" placeholder="Something you can do in 15 minutes"></textarea><button type="button" id="save">Save</button></div><p id="note" role="status"></p></fieldset>
 <button type="button" id="dmore" style="float:none;width:100%;margin-bottom:8px">Spend more time on this</button>
@@ -167,7 +168,7 @@ dialog button{min-height:44px;padding:0 18px;border-radius:10px;background:var(-
 <section id="room" class="over" hidden aria-label="Focus session"><div id="rtop"><div class="bar2"><button class="back" id="rback">‹ Calendar</button><div id="rmode" role="group" aria-label="How you want to learn"><button data-m="tutor">AI tutor</button><button data-m="solo">On my own</button></div></div>
 <div id="rbody"><div id="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53" pathLength="100" stroke="#ffffff33"/><circle id="c1" cx="60" cy="60" r="53" pathLength="100" stroke="#ffe69a55"/><circle id="c2" class="fill" cx="60" cy="60" r="53" pathLength="100" stroke="#ffe69a"/><circle id="c3" class="fill" cx="60" cy="60" r="53" pathLength="100" stroke="#fff"/></svg><div><b id="clk"></b><span id="clks"></span></div></div>
 <div><h2 id="rt"></h2><p id="rs"></p><div id="rbtn"><button id="rp">Pause</button><button id="rx" class="hot">More time</button><button id="rr">Restart</button><button id="rf">Finish</button></div></div></div></div>
-<div id="rmain"><div id="rmsg" role="status" hidden></div><div id="tutor"><div id="chat" aria-live="polite"></div><div id="chips"><button data-a="simple">Explain it simply</button><button data-a="example">Show an example</button><button data-a="quiz">Quiz me</button><button data-a="drill">Senior drill</button><button data-a="check">Check my understanding</button><button data-a="how">How am I doing?</button></div>
+<div id="rmain"><div class="topask" hidden><button class="ta"></button><button class="tx" aria-label="Hide this">Hide</button></div><div id="rmsg" role="status" hidden></div><div id="tutor"><div id="chat" aria-live="polite"></div><div id="chips"><button data-a="simple">Explain it simply</button><button data-a="example">Show an example</button><button data-a="quiz">Quiz me</button><button data-a="drill">Senior drill</button><button data-a="check">Check my understanding</button><button data-a="how">How am I doing?</button></div>
 <form id="ask"><textarea id="q" rows="1" maxlength="6000" aria-label="Message to the tutor" placeholder="Ask anything about this"></textarea><button id="send">Send</button></form></div>
 <div id="solo"><label for="notes">Your notes</label><p>Write it as if you were teaching a friend. Where you get stuck is what to study.</p><textarea id="notes" maxlength="20000"></textarea></div></div></section>
 <section id="time" class="over" hidden aria-label="My learning time"><div id="ttop"><button class="back" id="tback">‹ Calendar</button><div id="tbig"></div><p id="tsay"></p><div id="days"></div><div class="key"><span><i style="background:#fff"></i>Planned</span><span><i style="background:#ffe69a"></i>Extra</span></div></div><div id="tlist"></div></section>
@@ -209,7 +210,7 @@ const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const rules=[/^curriculum/i,/^masterclass/i,/^dsa/i,/^system design/i,/^security/i,/^vault/i,/community|write-up|mock/i,/review|heads-up/i];
 const kind=t=>{const i=rules.findIndex(r=>r.test(t));if(i>=0)return i;let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h%8};
-let view=load('view',innerWidth<620?'day':'week'),cur=day0(new Date()),lastDay=ymd(cur),mcp=null,desk=null,trayOn=false,trayKey='',scrolled=false,stamp=0,ownName='';
+let view=load('view',innerWidth<620?'day':'week'),cur=day0(new Date()),lastDay=ymd(cur),mcp=null,desk=null,trayOn=false,trayKey='',topState='',topFail=false,topAsk=null,scrolled=false,stamp=0,ownName='';
 const off=new Set(load('hiddenCals',[])),cals=[{id:'',name:'My calendar'}],store={},subs={};
 
 const norm=(e,cal)=>{const all=!e.start?.dateTime,pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
@@ -293,7 +294,7 @@ $('mins').onclick=e=>{const b=e.target.closest('button');if(b){ex.n=+b.dataset.n
 $('exgo').onclick=()=>{const why=$('why').value.trim(),now=Date.now(),e=ex.e;$('ext').close();save('how',ex.m);
   if(!ses){if(!ex.more&&e.e<=now)return;fresh(pack(e),{to:e.e,goal:$('aim').value.trim()})}
   if(ex.more){ses.extLeft+=ex.n*MIN;ses.asks.push({at:new Date().toISOString(),min:ex.n,why});if(left()>6*MIN)ses.mark=Math.min(ses.mark||0,1);ses.ask=null}
-  if(why)ses.topic=why;ses.mode=ex.m;ses.at=now;ses.run=true;ses.up=false;ses.gap=0;if(why||!ex.more)kick(why);keep();quiet();room();draw()};
+  if(why)ses.topic=why;ses.mode=ex.m;ses.at=now;ses.run=true;ses.up=false;ses.gap=0;if(why||!ex.more)kick(why);keep();quiet();room();draw();if(topState==='prompt'&&!load('noTop',false))topAsk?.(false)};
 const pack=e=>({key:key(e),title:e.t,about:new DOMParser().parseFromString(e.d,'text/html').body.textContent.slice(0,1500),was:[+e.s,+e.e]});
 const latest=t=>[...logs.values()].filter(l=>l.title===t).sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)))[0];
 const goalFor=e=>(logs.get(key(e))?.next||latest(e.t)?.next||'').slice(0,500);
@@ -326,7 +327,7 @@ $('rgo').onclick=async()=>{const p=R.p,now=Date.now();rs();if($('rgo').disabled)
   if(ses){const old=ses,ran=old.run;if(ran)spend(Math.min(now-old.at,3*MIN));old.run=false;old.restarted=true;R.busyNow=true;rs();const v=row(old,true);
     try{await push(true)}catch(e){console.error(e);R.busyNow=false;old.restarted=false;if(ses===old&&ran){old.run=true;old.at=Date.now()}rs();$('rw').hidden=false;$('rw').textContent='Your current session didn’t save, so nothing was restarted. Try again in a moment.';return}
     R.busyNow=false;studies=[...studies.filter(x=>x.id!==old.id),{id:old.id,v}];clear()}
-  save('how',o.mode);$('rst').close();if(later){setPlan(o);draw()}else begin(o)};
+  save('how',o.mode);$('rst').close();if(later){setPlan(o);draw()}else begin(o);if(topState==='prompt'&&!load('noTop',false))topAsk?.(false)};
 function begin(o){setPlan(null);fresh(o.p,{...o,restart:true});ses.mode=o.mode;ses.run=true;kick('');keep();quiet();room();draw()}
 $('aplan').onclick=()=>restart(null,plan.p);$('rr').onclick=()=>restart(null,{key:ses.key,title:ses.title,about:ses.about,was:ses.was||[ses.start,ses.start+left()+ses.reg+ses.ext]});$('drs').onclick=()=>{const e=openEv;$('dlg').close();restart(e)};
 function room(){$('room').hidden=false;$('rt').textContent=ses.title;$('notes').value=ses.notes;if(!$('chat').childElementCount)replay();paint()}
@@ -342,7 +343,7 @@ function paint(){if(!ses)return;const L=left(),tot=L+ses.reg+ses.ext||1,done=ses
 function chime(){try{const a=new AudioContext;[660,880].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.65)});setTimeout(()=>a.close(),1500)}catch{}}
 const alertMe=()=>{chime();if(desk?.tray)desk.window.show().catch(console.error)};
 function tick(){const n=Date.now();if(!ses){plan=load('plan',null);const x=load('session',null);if(!x&&plan){if(ymd(new Date(plan.from))!==ymd(new Date))setPlan(null);else if(n>=plan.to-MIN){if(!plan.late)setPlan({...plan,late:true})}else if(n>=plan.from&&!$('rst').open){begin(plan);alertMe();return}}
-  if(!x||(x.run&&x.owner!==me&&n-x.at<9e4))return;ses=x;$('chat').textContent='';room();draw()}
+  if(!x||(x.run&&x.owner!==me&&n-x.at<9e4&&!desk?.tray))return;ses=x;$('chat').textContent='';room();draw()}
   if(ses.kick&&ses.mode==='tutor'&&smp&&!busy){const k=ses.kick;ses.kick=null;ask(k.text,k.show)}
   if(!ses.run)return;const d=n-ses.at;ses.at=n;if(d>3*MIN){ses.run=false;ses.gap=d;keep();quiet()}else{spend(Math.max(0,d));if(left()<=0){ses.run=false;ses.up=true;ses.ask=null;keep();quiet();alertMe();room()}else{const L=left(),tot=L+ses.reg+ses.ext,m=L<=5*MIN?2:L<=tot/2?1:0;if(tot>=20*MIN&&m>(ses.mark||0)){ses.mark=m;ses.ask={m,left:mins(L)};keep();chime()}}}
   if(n-lastKeep>5000)keep();paint();acts(new Date)}
@@ -467,8 +468,8 @@ function band(n){
   acts(n);menubar(ses?(ses.run?'Focus '+dur(Math.ceil(left()/MIN)):'Focus paused'):ttl,t)}
 
 async function menubar(title,list){if(!trayOn||!desk?.tray)return;const k=title+list.map(e=>e.id+ +e.s).join();if(k===trayKey)return;trayKey=k;
-  try{await desk.tray.set({title:title.slice(0,30),icon:icon(true),toolTip:'Lock-in calendar',menu:[...list.map(e=>({label:`${tm(e.s)}  ${e.t}`.slice(0,80),click:()=>desk.window.show()})),{type:'separator'},{label:'Open calendar',click:()=>desk.window.show()}]});$('tray').hidden=true}
-  catch(e){trayOn=false;$('tray').hidden=false;console.error(e)}}
+  try{await desk.tray.set({title:title.slice(0,30),icon:icon(true),toolTip:'Lock-in calendar',menu:[...list.map(e=>({label:`${tm(e.s)}  ${e.t}`.slice(0,80),click:()=>desk.window.show()})),{type:'separator'},{label:'Open calendar',click:()=>desk.window.show()}]});topFail=false}
+  catch(e){trayOn=false;trayKey='';topFail=true;console.error(e)}}
 function icon(mono){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
   if(mono){x.lineWidth=22;x.strokeRect(36,52,184,168);x.fillRect(36,52,184,48);x.fillRect(76,24,22,44);x.fillRect(158,24,22,44);x.fillRect(76,134,104,34)}
   else{x.fillStyle='#1f3fd6';x.beginPath();x.roundRect(12,12,232,232,52);x.fill();x.fillStyle='#fff';x.beginPath();x.roundRect(52,62,152,40,10);x.fill();x.fillStyle='#ffe69a';x.beginPath();x.roundRect(52,114,104,40,10);x.fill();x.fillStyle='#ff4f3f';x.beginPath();x.roundRect(52,166,152,28,10);x.fill()}
@@ -523,9 +524,14 @@ chips();draw();
     $('mode').onclick=()=>set('mini');$('full').onclick=()=>set('full');$('hide').onclick=()=>desk.window.hide().catch(console.error);
     $('pin').onclick=()=>{pin=!pin;save('pin',pin);layout()};
     layout().catch(console.error);
-    $('tray').onclick=()=>{trayOn=true;trayKey='';draw()};
-    const s=await desk.permissions.state('menu-bar').catch(()=>'unavailable');
-    if(s==='granted'){trayOn=true;draw()}else if(s==='prompt')$('tray').hidden=false;
+    // The menu bar permission is cleared by every new version, and can read 'unavailable' while the app signs in, so keep checking.
+    const top=async()=>{topState=await desk.permissions.state('menu-bar').catch(()=>'unavailable');const ok=topState==='granted';
+      if(!ok)trayOn=false;else if(!trayOn&&!topFail){trayOn=true;trayKey='';draw()}
+      const need=topFail||topState==='prompt'||topState==='denied',tx=topFail?'Couldn’t show at the top. Try again':'Show at the top of my Mac';
+      $('tray').hidden=!need;for(const d of document.querySelectorAll('.topask')){d.hidden=!need||load('noTop',false);d.firstChild.textContent=tx}};
+    topAsk=async all=>{try{if(topState==='denied')await desk.permissions.manage();else await desk.permissions.request(all&&!busy&&load('placed',false)?['menu-bar','overlay']:['menu-bar']);topFail=false;await top();if(all&&!busy)await layout()}catch(e){console.error(e);topFail=true;await top()}};
+    for(const b of[$('tray'),...document.querySelectorAll('.ta')])b.onclick=()=>topAsk(true);for(const b of document.querySelectorAll('.tx'))b.onclick=()=>{save('noTop',true);top()};
+    await top();setInterval(top,10000);
   }else{const b=$('inst'),show=s=>{b.hidden=!(s==='available'||(s==='installed'&&desk.install.open));b.textContent=s==='installed'?'Open widget':'Add widget to my Mac';b.onclick=()=>desk.install[s==='installed'?'open':'request']().then(r=>{if(r==='installed')show(r)}).catch(console.error)};
     show(await desk.install.state().catch(()=>'unavailable'))}
 })().catch(console.error);

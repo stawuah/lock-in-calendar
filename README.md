@@ -108,6 +108,9 @@ your own private widget through its built-in tools (MCP). Then you do three thin
 
 </details>
 
+**See the timer in your menu bar.** Choose **Show at the top of my Mac** in the widget
+and allow it. Each update to the widget clears this permission, so it asks again.
+
 **Start it with your Mac.** Open **System Settings → General → Login Items** and
 add **Lock-in calendar**.
 

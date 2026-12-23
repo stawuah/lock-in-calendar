@@ -11,9 +11,9 @@ schedule. It reads your Google Calendar, shows the current block and the time
 left, and helps you finish the block with a focus timer and an optional AI tutor.
 
 **[Try the demo](#try-the-demo)** ·
-[How it works](#how-it-works) ·
-[Set up your own](#set-up-your-own) ·
-[Under the hood](#under-the-hood)
+[Install on your Mac](#install-on-your-mac) ·
+[Connect your calendar](#connect-your-calendar) ·
+[Choose your AI](#choose-your-ai)
 
 **Personal project.** It runs as a Claude artifact, so the live version needs a
 Claude account with Google Calendar connected. The demo runs in any modern
@@ -60,17 +60,103 @@ Then open `demo/index.html` in your browser.
 Tutor answers in the demo are written in advance, and changes are lost when you
 reload. The floating desktop window is only in the installed app.
 
-## Set up your own
+## Install on your Mac
 
-You need Claude with artifacts and the Google Calendar connector.
+| You need | Details |
+| --- | --- |
+| macOS | 13 (Ventura) or later, [required by the Claude app](https://support.claude.com/en/articles/10065433-installing-claude-desktop) |
+| Mac | Tested on Apple silicon (M-series). Not yet tested on Intel |
+| Claude | The [Claude desktop app](https://claude.com/download), signed in to your account |
 
-1. **Create the artifact.** In Claude Code, ask Claude to create an artifact from
-   `index.html` with the settings in [`capabilities.json`](capabilities.json).
-2. **Allow your calendar.** Open the artifact and choose **Allow** when Claude asks.
-3. **Add it to your Mac.** In the Claude desktop app, choose **Add widget to my Mac**.
-4. **Float it.** Open the installed app and choose **Float on my desktop**.
+To see your chip and macOS version, open the Apple menu and choose **About This Mac**.
 
-Some settings are personal and live in `index.html`:
+1. **Get the files.** On this page, choose **Code**, then **Download ZIP**, and unzip it.
+   Or use Git:
+
+   ```bash
+   git clone https://github.com/stawuah/lock-in-calendar.git
+   ```
+
+2. **[Connect your calendar](#connect-your-calendar)** to Claude.
+3. **Create your widget.** Open the folder in Claude Code and send this:
+
+   ```text
+   Create a private artifact from index.html, called "Lock-in calendar".
+   Declare exactly the capabilities in capabilities.json, then open it.
+   ```
+
+4. **Allow access.** Choose **Allow** when Claude asks to read your calendar.
+5. **Add it to your Mac.** In the Claude desktop app, open the artifact and choose
+   **Add widget to my Mac**. If you don't see the button, look for **Install as app**
+   in the artifact's menu.
+6. **Float it.** Open **Lock-in calendar** from your apps, then choose
+   **Float on my desktop** and allow it.
+
+**Start it with your Mac.** Open **System Settings → General → Login Items** and
+add **Lock-in calendar**.
+
+**On another Mac.** Sign in to the same Claude account, open the same artifact and
+repeat steps 4 to 6. Your saved log and finished sessions come with you. An
+unfinished timer and unsaved drafts stay on the Mac where you started them.
+
+## Connect your calendar
+
+The widget reads **Google Calendar** through Claude's connector. It never sees
+your Google password.
+
+1. In Claude, open [your connectors](https://claude.ai/customize/connectors/yours).
+2. Find **Google Calendar**, choose to connect it, and sign in to the Google
+   account that holds your timetable.
+3. Open the widget and choose **Allow**.
+
+Your main calendar appears first. In **Full calendar**, tick other calendars to
+show them too. Only events on your main calendar count towards your progress.
+
+| If you see… | Do this |
+| --- | --- |
+| "Google Calendar isn't connected here" | Connect it using the steps above, then choose **Try again** |
+| "Google Calendar needs to be reconnected" | Disconnect it on the connectors page, then connect it again |
+| The wrong events | Check which Google account you connected |
+| No connector on a work account | Ask your Claude organization's owner to turn it on |
+
+**Outlook and Apple Calendar** aren't supported directly.
+
+## Choose your AI
+
+**Claude is built in.** There is no API key to add. Choose **AI tutor** in a focus
+session and allow it the first time. It uses your own Claude usage limits.
+
+**For deeper answers from Claude,** ask for the most capable tier. In `index.html`,
+change both places that say `cache:false` to:
+
+```js
+cache:false,modelTier:'complex'
+```
+
+Then ask Claude Code to update your artifact. Answers may be slower and use more
+of your limits.
+
+**To use ChatGPT, Gemini, a local model or another AI,** keep it open beside the
+widget. The widget can't connect to other AI services directly, but it can still
+time your session and keep your notes:
+
+1. Choose **Need more time**, then **On my own**.
+2. Paste this into your AI:
+
+   ```text
+   Be my patient tutor. I am studying: [topic]. What isn't clear: [your question].
+   Use simple English. Teach one small idea at a time with an example, then ask me
+   one question. When I answer, tell me exactly what is right and wrong. Give hints
+   before full solutions, and say when you are unsure.
+   ```
+
+3. Write what you learned in the widget's notes, then choose **Finish**.
+
+Quizzes and chats in another AI aren't saved in the widget.
+
+## Make it yours
+
+These settings live in `index.html`:
 
 | I want to change… | Look for |
 | --- | --- |
@@ -106,7 +192,8 @@ Claude. The tutor can be wrong, so check important facts at the source.
 | Area | State |
 | --- | --- |
 | Calendar, day and week views | Working with a real Google Calendar |
-| Floating widget on macOS | Working |
+| Floating widget on macOS | Working on Apple silicon. Intel not tested |
+| Real tutor answers, `complex` tier | Not tested yet |
 | Progress log, focus timer, quizzes, My time | Checked by hand with sample data |
 | Automated tests | None yet |
 

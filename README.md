@@ -70,33 +70,39 @@ reload. The floating desktop window is only in the installed app.
 
 To see your chip and macOS version, open the Apple menu and choose **About This Mac**.
 
-1. **Get the files.** On this page, choose **Code**, then **Download ZIP**, and unzip it.
-   Or use Git:
+**The easy way: let Claude set it up.** Open a new session in the Code tab of the
+Claude desktop app and send this one message:
 
-   ```bash
-   git clone https://github.com/stawuah/lock-in-calendar.git
-   ```
+```text
+Set up https://github.com/stawuah/lock-in-calendar for me. Follow its CLAUDE.md.
+```
 
-2. **[Connect your calendar](#connect-your-calendar)** to Claude.
-3. **Create your widget.** Open the folder in Claude Code and send this:
+Claude downloads the project, asks about your goal, checks your calendar and creates
+your own private widget through its built-in tools (MCP). Then you do three things:
 
-   ```text
-   Create a private artifact from index.html, called "Lock-in calendar".
-   Declare exactly the capabilities in capabilities.json, then open it.
-   ```
-
-4. **Allow access.** Choose **Allow** when Claude asks to read your calendar.
-5. **Add it to your Mac.** In the Claude desktop app, open the artifact and choose
-   **Add widget to my Mac**. If you don't see the button, look for **Install as app**
-   in the artifact's menu.
-6. **Float it.** Open **Lock-in calendar** from your apps, then choose
+1. **Allow your calendar** when Claude asks. If Google Calendar isn't connected yet,
+   [connect it first](#connect-your-calendar).
+2. **Add it to your Mac.** Open the widget in Claude and choose **Add widget to my Mac**.
+   If you don't see the button, look for **Install as app** in the artifact's menu.
+3. **Float it.** Open **Lock-in calendar** from your apps, then choose
    **Float on my desktop** and allow it.
+
+<details>
+<summary>Set it up by hand instead</summary>
+
+1. Choose **Code**, then **Download ZIP** on this page, and unzip it.
+2. Change the `MY` settings at the top of the script in `index.html`.
+3. In Claude Code, ask Claude to create a private artifact from `index.html` and declare
+   exactly the capabilities in `capabilities.json`.
+4. Follow the three steps above.
+
+</details>
 
 **Start it with your Mac.** Open **System Settings → General → Login Items** and
 add **Lock-in calendar**.
 
 **On another Mac.** Sign in to the same Claude account, open the same artifact and
-repeat steps 4 to 6. Your saved log and finished sessions come with you. An
+repeat the three steps above. Your saved log and finished sessions come with you. An
 unfinished timer and unsaved drafts stay on the Mac where you started them.
 
 ## Connect your calendar
@@ -156,16 +162,16 @@ Quizzes and chats in another AI aren't saved in the widget.
 
 ## Make it yours
 
-These settings live in `index.html`:
+Your settings are together at the top of the script in `index.html`, in a block called `MY`.
+You can also just ask Claude to change them.
 
-| I want to change… | Look for |
+| Setting | What it does |
 | --- | --- |
-| The goal date in the countdown | `Dec 2027 goal` |
-| The first day that counts towards the score | `LOG0` |
-| The screens-off warning (11:30 pm) | `23.5*36e5` |
-| Which calendars are left out | `rektoff` |
-| Block colours by subject | `const rules` |
-| How the tutor teaches | `const RULE` |
+| `goal`, `goalDate` | The countdown |
+| `startDate` | The first day that counts towards your score |
+| `screensOff` | Warns you when extra time would run too late |
+| `hideCalendars` | Leaves out calendars by name |
+| `learner` | Tells the tutor what you are working towards |
 
 ## Under the hood
 
@@ -193,9 +199,9 @@ Claude. The tutor can be wrong, so check important facts at the source.
 | --- | --- |
 | Calendar, day and week views | Working with a real Google Calendar |
 | Floating widget on macOS | Working on Apple silicon. Intel not tested |
-| Real tutor answers, `complex` tier | Not tested yet |
-| Progress log, focus timer, quizzes, My time | Checked by hand with sample data |
-| Automated tests | None yet |
+| Real tutor answers, one-message setup on another account | Not tested yet |
+| Progress log, focus timer, quizzes, My time | Tested in the browser with sample data |
+| Automated tests | `node --test` checks the code, settings, permissions, timer, text safety, links and demo |
 
 The nightly review shown in the widget is written by a separate scheduled Claude
 task, which isn't in this repository.

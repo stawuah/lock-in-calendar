@@ -172,6 +172,14 @@ dialog button{min-height:44px;padding:0 18px;border-radius:10px;background:var(-
 <dialog id="fin" class="sheet"><h2 id="fh"></h2><p id="fs" style="margin:0"></p><span class="lab">How well do you understand it now?</span><div class="tiles" id="lvl"><button data-l="lost">Still lost</button><button data-l="close">Getting there</button><button data-l="got">Got it</button></div><label class="lab" for="learned">What do you understand now?</label><textarea id="learned" rows="3" maxlength="3000" placeholder="Explain it in your own words"></textarea><button class="go" id="fgo">Save session</button><button class="plain" id="fno">Keep learning</button><button class="plain" id="fdel">Discard this session</button><p id="fnote" role="status"></p></dialog>
 <script type="module">
 {
+// Your settings. Everything personal is here.
+const MY={
+  goal:'Dec 2027 goal',goalDate:'2027-12-31', // the countdown
+  startDate:'2026-12-23',                     // first day that counts towards your score
+  screensOff:'23:30',                         // extra time past this gets a warning
+  hideCalendars:['rektoff'],                  // leave out calendars whose name contains any of these
+  learner:'They are learning to become a professional Solana and Rust engineer, and to understand money, tokenization and compliance, so they can land a job or build a product.' // told to the tutor
+};
 const $=i=>document.getElementById(i),S='Google Calendar',MIN=6e4,DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
@@ -228,7 +236,7 @@ function chips(){document.querySelectorAll('#cals label').forEach(l=>l.remove())
 
 function lanes(list){let ends=[],grp=[];const flush=()=>{grp.forEach(e=>e.n=ends.length);grp=[];ends=[]};
   for(const e of list){if(ends.length&&ends.every(x=>x<=e.a))flush();let l=ends.findIndex(x=>x<=e.a);if(l<0)l=ends.length;ends[l]=e.b;e.l=l;grp.push(e)}flush();return list}
-const LOG0='2026-12-23',WORD={done:'Done',half:'Half',missed:'Didn’t'},logs=new Map;let db=null,openEv=null,pick='',saving=false;
+const LOG0=MY.startDate,WORD={done:'Done',half:'Half',missed:'Didn’t'},logs=new Map;let db=null,openEv=null,pick='',saving=false;
 const key=e=>e.id.replace(/[^\w-]/g,'-').slice(0,180);
 const due=(e,n)=>e.own&&!e.all&&e.s<=n&&ymd(e.s)>=LOG0;
 const tag=(e,n)=>{const l=logs.get(key(e));return l?`<em class="${l.status}">${WORD[l.status]}</em>`:due(e,n)&&db?'<em class="due">Log</em>':'<i></i>'};
@@ -236,7 +244,7 @@ function score(n){const w=[0,1,2,3,4,5,6].flatMap(i=>on(add(monday(n),i))).filte
   $('sd').textContent=`Today ${td} of ${t.length} done`;const N=w.length||1,d=c('done'),h=c('half'),m=c('missed');
   $('meter').innerHTML=`<i class="d" style="width:${d/N*100}%"></i><i class="h" style="width:${h/N*100}%"></i><i class="m" style="width:${m/N*100}%"></i>`;
   const tx=`Week: ${d} done, ${h} half, ${m} didn’t`+(w.length-d-h-m?`, ${w.length-d-h-m} to log`:'');$('sw').textContent=tx;$('meter').setAttribute('aria-label',tx);
-  $('goal').textContent=`${Math.max(0,Math.round((new Date(2027,11,31)-day0(n))/DAY))} days to Dec 2027 goal`}
+  $('goal').textContent=`${Math.max(0,Math.round((new Date(MY.goalDate+'T00:00:00')-day0(n))/DAY))} days to ${MY.goal}`}
 const ASK={done:['Prove it: what did you finish?','A link, a commit, a drill answer, or explain it in your own words'],half:['What did you get done, and where did you stop?','Say what works now and what is still missing'],missed:['What got in the way?','Be honest: slept, tired, stuck, busy']};
 function form(){const l=logs.get(key(openEv));for(const b of $('picks').children)b.setAttribute('aria-pressed',b.dataset.s===pick);$('proofs').hidden=!pick;if(pick){$('pl').textContent=ASK[pick][0];$('proof').placeholder=ASK[pick][1]}
   $('save').disabled=saving||!$('proof').value.trim()||(pick!=='done'&&!$('step').value.trim());$('save').textContent=saving?'Saving':l?'Save changes':'Save'}
@@ -259,8 +267,8 @@ function acts(n){const t=mine(n),live=t.filter(e=>e.s<=n&&e.e>n).pop(),was=t.fil
   $('aopen').hidden=!ses;if(ses)$('aopen').textContent=ses.run?`Focus on, ${clock(left())} left`:ses.up?'Time’s up, open focus':'Focus paused, open';
   $('afocus').hidden=!!ses||!live;$('amore').hidden=!!ses||!(live||was);$('amore').textContent=live?'Need more time':`More time: ${(was?.t||'').split(/[:(]/)[0].trim().slice(0,20)}`;$('acts').hidden=!ses&&!live&&!was;
   $('afocus').onclick=()=>extend(live,false);$('amore').onclick=()=>extend(live||was,true)}
-function warn(){const w=[],now=Date.now(),e=ex.e,base=ses?left():Math.max(0,e.e-now),end=now+base+(ex.more?ex.n*MIN:0),nx=mine(new Date).find(x=>+x.s>now&&+x.s<end&&key(x)!==(ses?.key??key(e))),so=+day0(new Date)+23.5*36e5;
-  if(nx)w.push(`This runs ${mins(end-nx.s)||1} min into ${nx.t} at ${tm(nx.s)}.`);if(now<so&&end>so)w.push('This goes past your 11:30 PM screens-off time.');
+function warn(){const w=[],now=Date.now(),e=ex.e,base=ses?left():Math.max(0,e.e-now),end=now+base+(ex.more?ex.n*MIN:0),nx=mine(new Date).find(x=>+x.s>now&&+x.s<end&&key(x)!==(ses?.key??key(e))),so=+new Date(ymd(new Date)+'T'+MY.screensOff+':00');
+  if(nx)w.push(`This runs ${mins(end-nx.s)||1} min into ${nx.t} at ${tm(nx.s)}.`);if(now<so&&end>so)w.push(`This goes past your ${tm(new Date(so))} screens-off time.`);
   $('exw').hidden=!w.length;$('exw').textContent=w.join(' ')}
 function sheet(){for(const b of $('mins').children)b.setAttribute('aria-pressed',+b.dataset.n===ex.n);const t=$('how').children[0];t.disabled=!smp;$('howt').textContent=smp?'Ask, get examples, take quizzes':smp===null?'Not available here':'Connecting';if(!smp)ex.m='solo';
   for(const b of $('how').children)b.setAttribute('aria-pressed',b.dataset.m===ex.m);$('exgo').textContent=!ex.more?'Start focus':ses?`Add ${ex.n} min`:`Start with ${ex.n} extra min`;warn()}
@@ -292,7 +300,7 @@ const md=t=>String(t).split('```').map((p,i)=>i%2?`<pre>${esc(p.replace(/^[\w+-]
 const down=()=>{$('chat').scrollTop=$('chat').scrollHeight};
 const bubble=(w,h)=>{const d=document.createElement('div');d.className='msg '+w;d.innerHTML=h;$('chat').append(d);down();return d};
 function replay(){$('chat').textContent='';bubble('a','Tell me which part isn’t clear, or pick a button below. I’ll go one small step at a time.');for(const t of ses.turns)if(!t.hide)bubble(t.role==='user'?'u':'a',t.role==='user'?esc(t.show||t.content):md(t.content))}
-const RULE=()=>`You are a patient one-to-one tutor inside a learner's study timer. They are learning to become a professional Solana and Rust engineer, and to understand money, tokenization and compliance, so they can land a job or build a product. They have about ${Math.max(1,mins(left()))} minutes left.
+const RULE=()=>`You are a patient one-to-one tutor inside a learner's study timer. ${MY.learner} They have about ${Math.max(1,mins(left()))} minutes left.
 Study block: ${ses.title}
 Block notes: ${ses.about||'none'}
 What they said is unclear: ${ses.topic||'not said yet'}
@@ -408,7 +416,7 @@ chips();draw();
   if(!mcp){$('now').textContent='Calendar not available here';say('Open this page in Claude while signed in to see your Google Calendar.');return}
   sync();
   try{const p=parse(await mcp.callTool(S,'list_calendars',{},{cache:{staleTime:60*MIN,gcTime:DAY}}));
-    for(const c of p.calendars||[])if(c.id&&c.id!==ownName&&!/rektoff/i.test(c.summary||''))cals.push({id:String(c.id),name:String(c.summary||c.id)});chips();sync();draw()}catch(e){console.warn(e)}
+    for(const c of p.calendars||[])if(c.id&&c.id!==ownName&&!MY.hideCalendars.some(h=>String(c.summary||'').toLowerCase().includes(h.toLowerCase())))cals.push({id:String(c.id),name:String(c.summary||c.id)});chips();sync();draw()}catch(e){console.warn(e)}
 })();
 (async()=>{db=await window.claude?.use('db')??null;if(!db)return;const dead=e=>{console.error(e);say('Your progress log can’t be reached right now. Reopen the calendar to try again.')};
   db.collection('log').where('date','>=',ymd(add(new Date,-60))).limit(1000).onSnapshot(q=>{logs.clear();q.docs.forEach(d=>{const v=d.data();if(v&&WORD[v.status])logs.set(d.id,v)});draw()},dead);

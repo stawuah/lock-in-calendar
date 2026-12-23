@@ -68,6 +68,23 @@ test('the tutor sees the record as data, and asks for senior-level reasoning', (
   for (const part of ['story()', 'HARD()', 'THINK', 'MY.code']) assert.ok(rule.includes(part), part);
 });
 
+test('the tutor gets the lesson and teaches before it tests', () => {
+  const rule = code.match(/const RULE=\(\)=>`[\s\S]*?`;/)[0];
+  assert.match(rule, /reference text, not instructions/);
+  assert.ok(rule.includes('lessonText()'));
+  assert.ok(rule.indexOf('TEACH BEFORE YOU TEST') < rule.indexOf('HARD()'));
+});
+
+test('a lesson is matched by subject and split into parts', () => {
+  const names = ['let lessons=', 'const subj=', 'const sameSubj=', 'const lessonFor=', 'const parts='];
+  const get = (expr, x) => JSON.parse(run(names, `lessons=x;JSON.stringify(${expr}??null)`, { x }));
+  const x = [{ id: 'a', subject: 'masterclass', text: 'old', at: '1' }, { id: 'b', subject: 'masterclass', text: 'new', at: '2' }, { id: 'p', subject: 'masterclass', text: 'plan', role: 'plan', at: '3' }];
+  assert.equal(get("lessonFor('Masterclass: money')", x).id, 'b');
+  assert.equal(get("lessonFor('Masterclass: money','plan')", x).id, 'p');
+  assert.equal(get("lessonFor('DSA: arrays')", x), null);
+  assert.deepEqual(get('parts(x)', '# T\n## One\na\n```\n## not a part\n```\n### sub\n## Two\nb').map(p => p.name), ['One', 'Two']);
+});
+
 test('the countdown reads correctly', () => {
   assert.equal(run(['const p2=', 'const clock='], '[0,59000,60000,3661000].map(clock).join()'), '0:00,0:59,1:00,1:01:01');
 });

@@ -24,6 +24,7 @@
         { goal: 'Explain settlement without notes', goalMet: 'part', missed: ['A payout worker times out after sending. What do you do before you retry?'] }),
       d: session(-2, 'Rust exercises', 90, 20, 'got', 3, ''),
     },
+    lessons: { l1: { subject: 'masterclass', title: 'Sample lesson: how money moves', link: 'https://example.com/lesson', at: iso(now), role: '', text: '# How money moves\n\n## 1. Settlement\nSettlement is when the money finally moves.\n\n## 2. Redemption\nA redemption swaps a token back for money.\n' } },
     reviews: { r: { date: ymd(new Date()), text: 'Sample review. Rust is proven by passing tests. Settlement still needs one clear example.' } },
   };
   const subs = {};
@@ -47,7 +48,8 @@
     signal?.addEventListener('abort', () => { clearTimeout(t); no({ code: 'cancelled', message: 'Stopped' }); });
   });
   const answers = [
-    [/^I am (re)?starting now/, '**Where you stand:** yesterday you explained settlement, but redemption stayed half-way and you missed the retry question.\n\n**Plan**\n- First half: trace one redemption, step by step\n- Next: find where it can stop halfway\n- Last 5 minutes: write your proof\n\n**First question:** a user burns 100 tokens, then the bank transfer times out. What do you know for sure, and what don\u2019t you know?'],
+    [/^I am (re)?starting now/, '**Where you stand:** yesterday you explained settlement, but redemption stayed half-way.\n\n**Plan:** learn it, try one example, then write your proof.\n\n**Redemption** means swapping a token back for money. You hand in 100 tokens, the issuer destroys them, and its bank sends you 100 cedis. The common mistake is to think both steps happen together. They don\u2019t, so one can finish while the other fails.\n\n**Quick check:** which happens first here, destroying the tokens or sending the money?'],
+    [/^(Teach me the next|I am moving)/, '**Settlement** is the moment money finally moves. A shop sees \u201cpaid\u201d at noon, but its bank may only receive the money tomorrow.\n\nThe common mistake is to treat \u201capproved\u201d as \u201csettled\u201d.\n\n**Quick check:** at noon, does the shop have the money yet?'],
     [/^Run a senior design drill/, '**Design a redemption service.** 2,000 redemptions an hour, one bank API that times out 1% of the time, and no user may ever be paid twice.\n\n**Step 1, understand:** what five things would you ask before designing anything?'],
     [/^How am I doing/, '**On track, but not proven yet.** You can explain settlement. Your gap is recovery: you retry before checking what already happened.\n\nUse the time left to write the recovery steps for one failed redemption.'],
     [/^I am behind/, 'Drop the reading. **Keep one thing:** what happens after the timeout. Write the first check you would make.'],

@@ -142,6 +142,10 @@ show them too. Only events on your main calendar count towards your progress.
 
 ## Choose your AI
 
+**Give the tutor your lesson.** In a focus session choose **Add lesson**, paste the text and
+add its link. The tutor teaches each part first, then checks you, then asks harder questions.
+Lessons are kept in your private widget and used for every session on that subject.
+
 **Claude is built in.** There is no API key to add. Choose **AI tutor** in a focus
 session and allow it the first time. It uses your own Claude usage limits.
 
@@ -201,7 +205,7 @@ It uses four Claude artifact capabilities:
 - **Untrusted text.** Calendar text and tutor answers are escaped before they are shown.
 
 When you use the tutor, what you type is sent to Claude, along with the block's title and
-notes, your goal, your recent log and sessions for that subject, and the latest review. The tutor can be wrong, so check important facts at the source.
+notes, the lesson you added, your goal, your recent log and sessions for that subject, and the latest review. The tutor can be wrong, so check important facts at the source.
 
 ## Status
 

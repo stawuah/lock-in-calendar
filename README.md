@@ -222,3 +222,7 @@ task, which isn't in this repository.
 
 Lock-in Calendar was started by [Stephen Awuah](https://github.com/stawuah) and
 built with [Claude Code](https://claude.com/claude-code).
+
+## License
+
+[MIT](LICENSE)
